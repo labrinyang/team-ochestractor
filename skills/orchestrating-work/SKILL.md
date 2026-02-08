@@ -48,6 +48,90 @@ digraph decision {
 - Each can be understood without context from others
 - Results don't contradict or need debate
 
+## Subagent Dispatch Guide
+
+When routing to subagents, you MUST choose the right subagent_type and mode based on whether the task requires code modification.
+
+### Subagent Permission Matrix
+
+| Agent Role | Can Modify Code? | subagent_type | Use For |
+|------------|-----------------|---------------|---------|
+| `researcher` | NO (read-only) | `Explore` | Search, read, investigate |
+| `reviewer` | NO (read-only) | `general-purpose` | Review code, report issues |
+| `devil-advocate` | NO (read-only) | `general-purpose` | Challenge findings |
+| `implementer` | **YES** | `general-purpose` | Build features, write code |
+| `debugger` | **YES** | `general-purpose` | Fix bugs, patch code |
+| `finisher` | **YES** | `general-purpose` | Write tests, handle edge cases |
+| `architect` | NO (design only) | `general-purpose` | Design interfaces, plan |
+| `integrator` | **YES** | `general-purpose` | Fix cross-module issues |
+
+**Critical:** Read-only tasks use `Explore` (faster, cheaper). Code-modification tasks MUST use `general-purpose` (has Edit, Write, Bash tools).
+
+### Dispatch Examples
+
+**Read-only subagent (research):**
+```
+Task tool:
+  subagent_type: Explore
+  description: "Investigate auth module"
+  prompt: |
+    You are a researcher. Investigate the authentication module at src/auth/.
+    Find: how tokens are handled, where sessions are stored, any security gaps.
+    Report findings with file:line references and confidence levels.
+    DO NOT modify any files.
+```
+
+**Code-modifying subagent (implement):**
+```
+Task tool:
+  subagent_type: general-purpose
+  description: "Implement user profile endpoint"
+  prompt: |
+    You are an implementer. Build the user profile API endpoint.
+
+    Requirements:
+    - GET /api/profile/:id returns user profile
+    - Include validation and error handling
+    - Write tests
+
+    File ownership: only edit files in src/api/profile/ and tests/api/profile/
+    Commit your changes when done.
+    Report: files changed, tests passing, any concerns.
+```
+
+**Parallel subagents (mixed read/write):**
+```
+# Subagent 1: read-only research
+Task tool (Explore): "Investigate why login is slow"
+
+# Subagent 2: code modification
+Task tool (general-purpose): "Fix the N+1 query in user list endpoint"
+
+# Subagent 3: code modification
+Task tool (general-purpose): "Add input validation to signup form"
+```
+
+### File Ownership for Parallel Subagents
+
+When dispatching multiple code-modifying subagents in parallel, you MUST assign non-overlapping file ownership to prevent conflicts:
+
+```
+Subagent A owns: src/api/users/    tests/api/users/
+Subagent B owns: src/api/orders/   tests/api/orders/
+Subagent C owns: src/components/   tests/components/
+
+Rule: NO subagent edits files outside its assigned scope.
+Include this constraint explicitly in the dispatch prompt.
+```
+
+### Subagent Output → Next Action
+
+After subagent returns:
+- **Read-only subagent:** Synthesize findings, decide next step
+- **Code-modifying subagent:** Verify changes (run tests), review diff
+- **Multiple subagents returned:** Check for file conflicts before proceeding
+- **Subagent failed:** Dispatch a fix subagent with specific instructions, or escalate to team if problem requires coordination
+
 ### Use Agent Team When (Escalation Signals)
 
 - Subagent results contradict each other and need debate
