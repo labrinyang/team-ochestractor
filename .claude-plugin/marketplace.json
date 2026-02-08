@@ -1,0 +1,20 @@
+{
+  "name": "team-orchestrator-marketplace",
+  "description": "Marketplace for the team-orchestrator plugin: AI agent team orchestration with management theory",
+  "owner": {
+    "name": "Labrin",
+    "url": "https://github.com/labrinyang"
+  },
+  "plugins": [
+    {
+      "name": "team-orchestrator",
+      "description": "AI agent team orchestration plugin: intelligently routes tasks to subagents or agent teams, composes teams from a role pool based on management theory, and self-evolves through session reflection",
+      "version": "1.0.0",
+      "source": "./",
+      "author": {
+        "name": "Labrin",
+        "url": "https://github.com/labrinyang"
+      }
+    }
+  ]
+}

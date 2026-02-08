@@ -1,0 +1,21 @@
+{
+  "name": "team-orchestrator",
+  "description": "AI agent team orchestration plugin: intelligently routes tasks to subagents or agent teams, composes teams from a role pool based on management theory, and self-evolves through session reflection",
+  "version": "1.0.0",
+  "author": {
+    "name": "Labrin",
+    "url": "https://github.com/labrinyang"
+  },
+  "repository": "https://github.com/labrinyang/team-ochestractor",
+  "license": "MIT",
+  "keywords": [
+    "team",
+    "orchestration",
+    "agent-teams",
+    "subagents",
+    "management-theory",
+    "belbin",
+    "parallel-work",
+    "self-evolution"
+  ]
+}
